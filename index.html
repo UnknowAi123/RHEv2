@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editor HTML Online - Alfa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+      color: #000;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: #121212;
+      color: #eee;
+    }
+    .container {
+      max-width: 1280px;
+      margin: auto;
+      padding: 20px;
+    }
+    .boton-carga, button {
+      width: 80%;
+      padding: 10px;
+      margin: 10px auto;
+      display: block;
+      background-color: #0078D7;
+      color: white;
+      border: 2px solid #0078D7;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      text-align: center;
+    }
+    input[type="file"] { display: none; }
+    #fileName {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+    #editor, #preview {
+      width: 100%;
+      margin: 20px auto;
+      padding: 10px;
+      border: 2px solid #0078D7;
+      border-radius: 5px;
+      background: #f4f4f4;
+      display: block;
+    }
+    body.dark #editor, body.dark #preview {
+      background: #1e1e1e;
+      color: #eee;
+      border-color: #555;
+    }
+    #editor {
+      height: 300px;
+      font-family: monospace;
+      resize: none;
+    }
+    #preview {
+      height: 300px;
+    }
+  </style>
+</head>
+<body onload="resetAll()">
+  <div class="container">
+    <h1>Editor HTML Online - Alfa</h1>
+
+    <!-- Botones -->
+    <label for="fileInput" class="boton-carga">Cargar</label>
+    <input type="file" id="fileInput" accept=".html,.txt,.css,.js,.json">
+    <div id="fileName"></div>
+
+    <textarea id="editor"></textarea>
+
+    <button onclick="guardarHTML()">Guardar HTML</button>
+    <button onclick="guardarTXT()">Guardar TXT</button>
+    <button onclick="seleccionarTodo()">Seleccionar Todo</button>
+    <button onclick="toggleDarkMode()">Modo Oscuro / Claro</button>
+
+    <iframe id="preview"></iframe>
+  </div>
+
+  <script>
+    let contenidoOriginal = "";
+
+    document.getElementById('fileInput').addEventListener('change', function(event) {
+      const archivo = event.target.files[0];
+      if (archivo) {
+        document.getElementById('fileName').textContent = archivo.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          contenidoOriginal = e.target.result;
+          document.getElementById('editor').value = contenidoOriginal;
+          document.getElementById('preview').srcdoc = `<head>${basicCSS}</head>` + contenidoOriginal;
+        };
+        reader.readAsText(archivo);
+      }
+    });
+
+    const basicCSS = `<style>
+      * { font-family: Arial, sans-serif !important; }
+      b, strong { font-weight: bold !important; }
+      u { text-decoration: underline !important; }
+    </style>`;
+
+    function resetAll() {
+      document.getElementById('editor').value = "";
+      document.getElementById('preview').srcdoc = "";
+      document.getElementById('fileName').textContent = "";
+    }
+
+    function guardarHTML() {
+      const contenido = document.getElementById('editor').value;
+      const blob = new Blob([contenido], { type: "text/html" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "archivo_modificado.html";
+      link.click();
+    }
+
+    function guardarTXT() {
+      const contenido = document.getElementById('editor').value;
+      const blob = new Blob([contenido], { type: "text/plain" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "archivo.txt";
+      link.click();
+    }
+
+    function seleccionarTodo() {
+      const editor = document.getElementById('editor');
+      editor.select();
+      editor.setSelectionRange(0, editor.value.length);
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark");
+    }
+  </script>
+</body>
+</html>
